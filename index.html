@@ -63,6 +63,8 @@ nav [aria-pressed=true] small{color:#fff}
 .ex ul{padding:0;margin:10px 0;list-style:none}
 .ex li{padding-left:16px;position:relative;margin-bottom:5px;line-height:1.35}
 .ex li::before{content:"";position:absolute;left:0;top:.5em;width:7px;height:7px;border-radius:50%;background:var(--dayink)}
+.tip{background:var(--well);border-radius:12px;padding:10px 12px;margin-top:10px;font-weight:600;line-height:1.35}
+.tip b{display:block;font-size:14px;font-weight:700;color:var(--dayink);margin-bottom:2px}
 .last{font-size:15px;color:var(--mute);margin-bottom:10px;font-variant-numeric:tabular-nums}
 .up{font-size:15px;font-weight:650;color:var(--dayink);margin-bottom:10px}
 .sets{display:flex;flex-wrap:wrap;gap:6px}
@@ -103,98 +105,99 @@ summary b{display:block;color:var(--dayink)}
 "use strict";
 /* ───────── TRAININGSPLAN ─────────
    id nie ändern (daran hängen die gespeicherten Werte).
+   tip = Bild im Kopf fürs Muskelgefühl, cues = Technik
    step = Gewichtssprung der +/- Tasten, bw = Körpergewichtsübung */
 const PLAN = [
  {id:"t1", name:"Brust, Trizeps, Bauch", blocks:[
-  [{id:"schraegbank", name:"Schrägbankdrücken Kurzhantel", m:"Obere Brust", step:2, cues:[
+  [{id:"schraegbank", name:"Schrägbankdrücken Kurzhantel", m:"Obere Brust", step:2, tip:"Denk nicht ans Hochdrücken der Hanteln, sondern daran, deine Oberarme über der Brust zueinander zu schieben.", cues:[
      "Bank auf etwa 30°. Steiler geht es mehr auf die Schulter",
      "Schulterblätter nach hinten unten ziehen und dort lassen",
      "Ellbogen etwa 45° zum Körper, langsam ablassen bis zur Dehnung in der Brust"]},
-   {id:"seitheben", name:"Seitheben Kurzhantel", m:"Seitliche Schulter", step:1, cues:[
+   {id:"seitheben", name:"Seitheben Kurzhantel", m:"Seitliche Schulter", step:1, tip:"Stell dir vor, du schiebst die Hanteln nach außen zu den Wänden, statt sie hochzuheben.", cues:[
      "Die Ellbogen führen, nicht die Hände",
      "Arme leicht vor dem Körper, nur bis Schulterhöhe heben",
      "Schultern unten lassen, kein Schwung, langsam absenken"]}],
-  [{id:"dips", name:"Dips", m:"Trizeps und untere Brust", step:2.5, bw:1, cues:[
+  [{id:"dips", name:"Dips", m:"Trizeps und untere Brust", step:2.5, bw:1, tip:"Stell dir vor, du schiebst die Griffe in den Boden, und streck dabei bewusst die Ellbogen durch.", cues:[
      "Für Trizeps: Oberkörper aufrecht, Ellbogen eng nach hinten",
      "Nur so tief, bis die Oberarme etwa waagerecht sind",
      "Schultern weg von den Ohren, oben die Arme strecken"]},
-   {id:"kabelcrunch", name:"Crunch am Kabelzug mit Seil", m:"Gerade Bauchmuskeln", step:2.5, cues:[
+   {id:"kabelcrunch", name:"Crunch am Kabelzug mit Seil", m:"Gerade Bauchmuskeln", step:2.5, tip:"Stell dir vor, du rollst dich um einen Ball vor deinem Bauch. Das Seil hängt nur an dir dran.", cues:[
      "Rücken einrollen: Rippen Richtung Becken ziehen",
      "Hüfte bleibt fest, nicht nach hinten setzen",
      "Seil am Kopf fixieren, die Arme ziehen nicht mit. Unten ausatmen"]}],
-  [{id:"butterfly", name:"Butterfly-Maschine", m:"Brust", step:2.5, cues:[
+  [{id:"butterfly", name:"Butterfly-Maschine", m:"Brust", step:2.5, tip:"Deine Ellbogen wollen sich vor der Brust berühren. Die Hände sind nur zum Festhalten da.", cues:[
      "Griffe auf Brusthöhe, Ellbogen leicht gebeugt und fest",
      "Brust raus, Schulterblätter bleiben am Polster",
      "Die Oberarme zusammenführen, vorn 1 Sekunde anspannen"]},
-   {id:"trizeps_stange", name:"Trizepsdrücken am Kabelturm (Stange)", m:"Trizeps", step:2.5, cues:[
+   {id:"trizeps_stange", name:"Trizepsdrücken am Kabelturm (Stange)", m:"Trizeps", step:2.5, tip:"Drück mit den Handballen statt mit den Fingern, als wolltest du die Stange in den Boden schieben.", cues:[
      "Ellbogen eng am Körper und still halten, nur die Unterarme bewegen",
      "Unten ganz strecken und den Trizeps 1 Sekunde anspannen",
      "Handgelenke gerade, Schultern unten, nicht mit dem Oberkörper drücken"]}],
-  [{id:"schulterdruecken", name:"Schulterdrücken eGym", m:"Vordere und seitliche Schulter, Trizeps", step:1, cues:[
+  [{id:"schulterdruecken", name:"Schulterdrücken eGym", m:"Vordere und seitliche Schulter, Trizeps", step:1, tip:"Schieb in Gedanken die Ellbogen zur Decke, nicht die Hände.", cues:[
      "Rücken am Polster, Bauch fest, kein Hohlkreuz",
      "Ellbogen leicht vor dem Körper, nicht ganz nach außen",
      "Schultern beim Drücken nicht zu den Ohren ziehen"]},
-   {id:"rotator", name:"Rotator eGym", m:"Schräge Bauchmuskeln", step:1, cues:[
+   {id:"rotator", name:"Rotator eGym", m:"Schräge Bauchmuskeln", step:1, tip:"Stell dir vor, du wringst deinen Bauch aus wie ein Handtuch: Die Rippen drehen, das Becken bleibt stehen.", cues:[
      "Aufrecht sitzen, das Becken bleibt fest und dreht nicht mit",
      "Aus dem Rumpf drehen, nicht mit Armen oder Schultern ziehen",
      "Langsam drehen und zurück, ohne Schwung. Wiederholungen gelten je Seite"]}]
  ]},
  {id:"t2", name:"Rücken, Bizeps, Unterarme", blocks:[
-  [{id:"klimmzuege", name:"Klimmzüge", m:"Latissimus", step:2.5, bw:1, cues:[
+  [{id:"klimmzuege", name:"Klimmzüge", m:"Latissimus", step:2.5, bw:1, tip:"Deine Hände sind nur Haken. Stell dir vor, du ziehst die Stange zu dir herunter, statt dich hochzuziehen.", cues:[
      "Zuerst die Schulterblätter nach unten ziehen, dann die Arme beugen",
      "Ellbogen Richtung Hosentaschen ziehen, Brust zur Stange",
      "Kontrolliert ablassen, bis die Arme fast gestreckt sind"]},
-   {id:"reverse", name:"Butterfly Reverse", m:"Hintere Schulter", step:2.5, cues:[
+   {id:"reverse", name:"Butterfly Reverse", m:"Hintere Schulter", step:2.5, tip:"Stell dir vor, du willst mit den Ellbogen die Wände links und rechts von dir berühren.", cues:[
      "Brust fest am Polster, Griffe auf Schulterhöhe",
      "Arme weit nach außen führen, Ellbogen leicht gebeugt",
      "Leichtes Gewicht, Nacken locker lassen"]}],
-  [{id:"rudern", name:"Enges Rudern am Turm", m:"Mittlerer Rücken, Latissimus", step:2.5, cues:[
+  [{id:"rudern", name:"Enges Rudern am Turm", m:"Mittlerer Rücken, Latissimus", step:2.5, tip:"Stell dir vor, du klemmst hinten einen Stift zwischen deinen Schulterblättern ein.", cues:[
      "Oberkörper aufrecht und ruhig, nicht mitschwingen",
      "Ellbogen eng am Körper, Griff zum Bauchnabel ziehen",
      "Hinten die Schulterblätter zusammendrücken, vorn bewusst dehnen"]}],
-  [{id:"latzug", name:"Latziehen zur Brust", m:"Latissimus", step:2.5, cues:[
+  [{id:"latzug", name:"Latziehen zur Brust", m:"Latissimus", step:2.5, tip:"Stell dir vor, an deinen Ellbogen hängen Seile, die sie nach unten ziehen. Die Hände sind nur Haken.", cues:[
      "Brust raus, Oberkörper nur leicht zurückgelehnt",
      "Stange zur oberen Brust, Ellbogen nach unten ziehen",
      "Oben langsam strecken, ohne die Spannung zu verlieren"]},
-   {id:"ruecken_egym", name:"Unterer Rücken eGym", m:"Unterer Rücken", step:1, cues:[
+   {id:"ruecken_egym", name:"Unterer Rücken eGym", m:"Unterer Rücken", step:1, tip:"Mach dich beim Aufrichten lang, als würde dich jemand am Scheitel nach oben ziehen.", cues:[
      "Becken fest im Sitz, Bauch leicht anspannen",
      "Wirbel für Wirbel aufrichten, nicht reißen",
      "Hinten nicht überstrecken, langsam zurück"]}],
-  [{id:"bizeps", name:"Bizepsmaschine", m:"Bizeps", step:2.5, cues:[
+  [{id:"bizeps", name:"Bizepsmaschine", m:"Bizeps", step:2.5, tip:"Drück den kleinen Finger fest in den Griff und zieh ihn in Gedanken zur Schulter.", cues:[
      "Oberarme liegen die ganze Zeit fest auf dem Polster",
      "Handgelenke gerade, nicht einrollen",
      "Oben kurz anspannen, 2 bis 3 Sekunden ablassen"]},
-   {id:"unterarme", name:"Unterarme am Kabelzug", m:"Unterarmbeuger", step:2.5, cues:[
+   {id:"unterarme", name:"Unterarme am Kabelzug", m:"Unterarmbeuger", step:2.5, tip:"Lass den Griff unten bis zu den Fingern rollen. Dann erst die Faust schließen und das Handgelenk einrollen.", cues:[
      "Unterarme abstützen oder fest am Körper lassen",
      "Nur das Handgelenk bewegen, Ellbogen bleibt still",
      "Volle Bewegung: unten dehnen, oben 1 Sekunde halten"]}]
  ]},
  {id:"t3", name:"Beine und Rumpf", blocks:[
-  [{id:"beinpresse", name:"Beinpresse", m:"Oberschenkel vorn, Po", step:5, cues:[
+  [{id:"beinpresse", name:"Beinpresse", m:"Oberschenkel vorn, Po", step:5, tip:"Stell dir vor, du schiebst dich selbst von der Platte weg. Der Druck liegt auf Ferse und Mittelfuß.", cues:[
      "Füße schulterbreit, ganze Fußsohle drückt",
      "Nur so tief, wie Po und unterer Rücken am Polster bleiben",
      "Knie in Richtung Fußspitzen, oben nicht ganz durchstrecken"]},
-   {id:"waden", name:"Wadenheben Langhantel", m:"Waden", step:2.5, cues:[
+   {id:"waden", name:"Wadenheben Langhantel", m:"Waden", step:2.5, tip:"Stell dir vor, du willst mit dem Scheitel die Decke berühren.", cues:[
      "Über den großen Zehenballen hochdrücken",
      "Oben 1 Sekunde halten, unten voll dehnen",
      "Knie fast gestreckt, nicht federn"]}],
-  [{id:"beinbeuger", name:"Beinbeuger", m:"Oberschenkel hinten", step:2.5, cues:[
+  [{id:"beinbeuger", name:"Beinbeuger", m:"Oberschenkel hinten", step:2.5, tip:"Zieh die Fersen zum Po und drück dabei die Hüfte bewusst ins Polster.", cues:[
      "Knie auf Höhe der Drehachse der Maschine",
      "Hüfte bleibt fest am Polster",
      "Zügig beugen, 2 bis 3 Sekunden zurücklassen"]},
-   {id:"beinstrecker", name:"Beinstrecker", m:"Oberschenkel vorn", step:2.5, cues:[
+   {id:"beinstrecker", name:"Beinstrecker", m:"Oberschenkel vorn", step:2.5, tip:"Zieh in Gedanken die Kniescheiben nach oben Richtung Hüfte, sobald die Beine fast gestreckt sind.", cues:[
      "Knie auf Höhe der Drehachse, Rücken am Polster",
      "Oben 1 Sekunde fest anspannen",
      "Langsam ablassen, nicht hochreißen"]}],
-  [{id:"adduktoren", name:"Adduktoren", m:"Innenseite Oberschenkel", step:2.5, cues:[
+  [{id:"adduktoren", name:"Adduktoren", m:"Innenseite Oberschenkel", step:2.5, tip:"Stell dir vor, du zerdrückst einen Ball zwischen deinen Oberschenkeln.", cues:[
      "Aufrecht sitzen, Becken am Polster",
      "Mit den Oberschenkeln zudrücken, nicht mit den Füßen",
      "Langsam öffnen, nur bis zur angenehmen Dehnung"]},
-   {id:"abduktoren", name:"Abduktoren", m:"Seitlicher Po", step:2.5, cues:[
+   {id:"abduktoren", name:"Abduktoren", m:"Seitlicher Po", step:2.5, tip:"Stell dir vor, du ziehst mit den Knien ein Gummiband auseinander. Leicht vorgelehnt spürst du oft den Po besser.", cues:[
      "Über die Knie nach außen drücken",
      "Außen 1 Sekunde halten",
      "Kein Schwung, Gewicht zwischendurch nicht absetzen"]}],
-  [{id:"rumpf", name:"Rumpfmaschine", m:"Po und Rumpf", step:2.5, cues:[
+  [{id:"rumpf", name:"Rumpfmaschine", m:"Po und Rumpf", step:2.5, tip:"Stell dir vor, du hältst am Ende der Bewegung eine Münze zwischen den Pobacken fest.", cues:[
      "Bauch fest, bevor die Bewegung startet",
      "Kraft aus dem Po holen, nicht aus dem unteren Rücken",
      "Am Ende den Po 1 Sekunde anspannen, kein Hohlkreuz"]}]
@@ -276,6 +279,7 @@ function workout(keep){
       chips+=`<button class="set${s?" done":""}${on&&sel.i===i?" sel":""}" data-a="set" data-e="${ei}" data-i="${i}">${s?`<b>${kg(e,s.w)}</b>${s.r} Wdh.`:"Satz "+(i+1)}</button>`}
     if(c.filter(Boolean).length>=SETS) chips+=`<button class="set add" data-a="set" data-e="${ei}" data-i="${c.length}" aria-label="Weiterer Satz ${esc(e.name)}">+</button>`;
     return `<section class="ex${on?" on":""}"><h2>${esc(e.name)}</h2><p class="sub">${esc(e.m)}</p>
+      <p class="tip"><b>So spürst du es</b>${esc(e.tip)}</p>
       <ul>${e.cues.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
       ${l?`<p class="last">Letztes Mal: ${l.a.map(s=>kg(e,s.w).replace(" kg","")+" × "+s.r).join(" · ")}</p>`:""}
       ${l&&l.a.length>=SETS&&l.a.every(s=>s.r>=MAX)?`<p class="up">Überall ${MAX} geschafft: heute mehr Gewicht</p>`:""}
