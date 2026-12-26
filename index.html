@@ -126,18 +126,18 @@ const PLAN = [
      "Griffe auf Brusthöhe, Ellbogen leicht gebeugt und fest",
      "Brust raus, Schulterblätter bleiben am Polster",
      "Die Oberarme zusammenführen, vorn 1 Sekunde anspannen"]},
-   {id:"trizeps", name:"Trizepsdrücken über Kopf am Kabel", m:"Trizeps, vor allem der lange Kopf", step:2.5, cues:[
-     "Rücken zum Kabelturm, Oberarme neben dem Kopf und still halten",
-     "Nur die Unterarme bewegen: hinter dem Kopf tief dehnen, dann ganz strecken",
-     "Bauch fest, kein Hohlkreuz, Ellbogen nicht nach außen wandern lassen"]}],
+   {id:"trizeps_stange", name:"Trizepsdrücken am Kabelturm (Stange)", m:"Trizeps", step:2.5, cues:[
+     "Ellbogen eng am Körper und still halten, nur die Unterarme bewegen",
+     "Unten ganz strecken und den Trizeps 1 Sekunde anspannen",
+     "Handgelenke gerade, Schultern unten, nicht mit dem Oberkörper drücken"]}],
   [{id:"schulterdruecken", name:"Schulterdrücken eGym", m:"Vordere und seitliche Schulter, Trizeps", step:1, cues:[
      "Rücken am Polster, Bauch fest, kein Hohlkreuz",
      "Ellbogen leicht vor dem Körper, nicht ganz nach außen",
      "Schultern beim Drücken nicht zu den Ohren ziehen"]},
-   {id:"seitbauch", name:"Seitliche Bauchmaschine", m:"Schräge Bauchmuskeln", step:2.5, cues:[
-     "Die Bewegung kommt aus der Taille, nicht aus Armen oder Hüfte",
-     "Becken bleibt fest im Sitz",
-     "Langsam und ohne Schwung, beide Seiten gleich viele Wiederholungen"]}]
+   {id:"rotator", name:"Rotator eGym", m:"Schräge Bauchmuskeln", step:1, cues:[
+     "Aufrecht sitzen, das Becken bleibt fest und dreht nicht mit",
+     "Aus dem Rumpf drehen, nicht mit Armen oder Schultern ziehen",
+     "Langsam drehen und zurück, ohne Schwung. Wiederholungen gelten je Seite"]}]
  ]},
  {id:"t2", name:"Rücken, Bizeps, Unterarme", blocks:[
   [{id:"klimmzuege", name:"Klimmzüge", m:"Latissimus", step:2.5, bw:1, cues:[
@@ -203,7 +203,8 @@ const PLAN = [
 const SETS=3, MIN=8, MAX=12, KEY="training-v1", STALE=6*3600e3;
 
 /* ───────── Speicher ───────── */
-const EX={}; PLAN.forEach(d=>d.blocks.flat().forEach(e=>EX[e.id]=e));
+// Frühere Übungen: nur noch für die Namen im Verlauf
+const EX={}; EX.trizeps={name:"Trizepsdrücken über Kopf am Kabel"}; EX.seitbauch={name:"Seitliche Bauchmaschine"}; PLAN.forEach(d=>d.blocks.flat().forEach(e=>EX[e.id]=e));
 let db={log:[],draft:null};
 try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s&&Array.isArray(s.log)) db=s; }catch(e){}
 function save(){ try{localStorage.setItem(KEY,JSON.stringify(db));return true}
