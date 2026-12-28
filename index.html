@@ -146,27 +146,27 @@ const PLAN = [
   [{id:"klimmzuege", name:"Klimmzüge", m:"Latissimus", step:2.5, bw:1, tip:"Deine Hände sind nur Haken. Stell dir vor, du ziehst die Stange zu dir herunter, statt dich hochzuziehen.", cues:[
      "Zuerst die Schulterblätter nach unten ziehen, dann die Arme beugen",
      "Ellbogen Richtung Hosentaschen ziehen, Brust zur Stange",
-     "Kontrolliert ablassen, bis die Arme fast gestreckt sind"]},
+     "Kontrolliert ablassen, bis die Arme fast gestreckt sind"]}],
+  [{id:"rudern", name:"Enges Rudern am Turm", m:"Mittlerer Rücken, Latissimus", step:2.5, tip:"Stell dir vor, du klemmst hinten einen Stift zwischen deinen Schulterblättern ein.", cues:[
+     "Oberkörper aufrecht und ruhig, nicht mitschwingen",
+     "Ellbogen eng am Körper, Griff zum Bauchnabel ziehen",
+     "Hinten die Schulterblätter zusammendrücken, vorn bewusst dehnen"]},
+   {id:"bizeps", name:"Bizepsmaschine", m:"Bizeps", step:2.5, tip:"Drück den kleinen Finger fest in den Griff und zieh ihn in Gedanken zur Schulter.", cues:[
+     "Oberarme liegen die ganze Zeit fest auf dem Polster",
+     "Handgelenke gerade, nicht einrollen",
+     "Oben kurz anspannen, 2 bis 3 Sekunden ablassen"]}],
+  [{id:"ruecken_egym", name:"Unterer Rücken eGym", m:"Unterer Rücken", step:1, tip:"Mach dich beim Aufrichten lang, als würde dich jemand am Scheitel nach oben ziehen.", cues:[
+     "Becken fest im Sitz, Bauch leicht anspannen",
+     "Wirbel für Wirbel aufrichten, nicht reißen",
+     "Hinten nicht überstrecken, langsam zurück"]},
    {id:"reverse", name:"Butterfly Reverse", m:"Hintere Schulter", step:2.5, tip:"Stell dir vor, du willst mit den Ellbogen die Wände links und rechts von dir berühren.", cues:[
      "Brust fest am Polster, Griffe auf Schulterhöhe",
      "Arme weit nach außen führen, Ellbogen leicht gebeugt",
      "Leichtes Gewicht, Nacken locker lassen"]}],
-  [{id:"rudern", name:"Enges Rudern am Turm", m:"Mittlerer Rücken, Latissimus", step:2.5, tip:"Stell dir vor, du klemmst hinten einen Stift zwischen deinen Schulterblättern ein.", cues:[
-     "Oberkörper aufrecht und ruhig, nicht mitschwingen",
-     "Ellbogen eng am Körper, Griff zum Bauchnabel ziehen",
-     "Hinten die Schulterblätter zusammendrücken, vorn bewusst dehnen"]}],
   [{id:"latzug", name:"Latziehen zur Brust", m:"Latissimus", step:2.5, tip:"Stell dir vor, an deinen Ellbogen hängen Seile, die sie nach unten ziehen. Die Hände sind nur Haken.", cues:[
      "Brust raus, Oberkörper nur leicht zurückgelehnt",
      "Stange zur oberen Brust, Ellbogen nach unten ziehen",
      "Oben langsam strecken, ohne die Spannung zu verlieren"]},
-   {id:"ruecken_egym", name:"Unterer Rücken eGym", m:"Unterer Rücken", step:1, tip:"Mach dich beim Aufrichten lang, als würde dich jemand am Scheitel nach oben ziehen.", cues:[
-     "Becken fest im Sitz, Bauch leicht anspannen",
-     "Wirbel für Wirbel aufrichten, nicht reißen",
-     "Hinten nicht überstrecken, langsam zurück"]}],
-  [{id:"bizeps", name:"Bizepsmaschine", m:"Bizeps", step:2.5, tip:"Drück den kleinen Finger fest in den Griff und zieh ihn in Gedanken zur Schulter.", cues:[
-     "Oberarme liegen die ganze Zeit fest auf dem Polster",
-     "Handgelenke gerade, nicht einrollen",
-     "Oben kurz anspannen, 2 bis 3 Sekunden ablassen"]},
    {id:"unterarme", name:"Unterarme am Kabelzug", m:"Unterarmbeuger", step:2.5, tip:"Lass den Griff unten bis zu den Fingern rollen. Dann erst die Faust schließen und das Handgelenk einrollen.", cues:[
      "Unterarme abstützen oder fest am Körper lassen",
      "Nur das Handgelenk bewegen, Ellbogen bleibt still",
@@ -176,7 +176,11 @@ const PLAN = [
   [{id:"beinpresse", name:"Beinpresse", m:"Oberschenkel vorn, Po", step:5, tip:"Stell dir vor, du schiebst dich selbst von der Platte weg. Der Druck liegt auf Ferse und Mittelfuß.", cues:[
      "Füße schulterbreit, ganze Fußsohle drückt",
      "Nur so tief, wie Po und unterer Rücken am Polster bleiben",
-     "Knie in Richtung Fußspitzen, oben nicht ganz durchstrecken"]},
+     "Knie in Richtung Fußspitzen, oben nicht ganz durchstrecken"]}],
+  [{id:"rumpf", name:"Hip Thruster", m:"Po", step:2.5, tip:"Drück durch die Fersen und stell dir vor, du hältst oben eine Münze zwischen den Pobacken fest.", cues:[
+     "Füße so stellen, dass die Schienbeine oben etwa senkrecht stehen",
+     "Hüfte ganz strecken, Rippen unten lassen, kein Hohlkreuz",
+     "Oben 1 bis 2 Sekunden halten, dann langsam absenken"]},
    {id:"waden", name:"Wadenheben Langhantel", m:"Waden", step:2.5, tip:"Stell dir vor, du willst mit dem Scheitel die Decke berühren.", cues:[
      "Über den großen Zehenballen hochdrücken",
      "Oben 1 Sekunde halten, unten voll dehnen",
@@ -196,11 +200,7 @@ const PLAN = [
    {id:"abduktoren", name:"Abduktoren", m:"Seitlicher Po", step:2.5, tip:"Stell dir vor, du ziehst mit den Knien ein Gummiband auseinander. Leicht vorgelehnt spürst du oft den Po besser.", cues:[
      "Über die Knie nach außen drücken",
      "Außen 1 Sekunde halten",
-     "Kein Schwung, Gewicht zwischendurch nicht absetzen"]}],
-  [{id:"rumpf", name:"Rumpfmaschine", m:"Po und Rumpf", step:2.5, tip:"Stell dir vor, du hältst am Ende der Bewegung eine Münze zwischen den Pobacken fest.", cues:[
-     "Bauch fest, bevor die Bewegung startet",
-     "Kraft aus dem Po holen, nicht aus dem unteren Rücken",
-     "Am Ende den Po 1 Sekunde anspannen, kein Hohlkreuz"]}]
+     "Kein Schwung, Gewicht zwischendurch nicht absetzen"]}]
  ]}
 ];
 const SETS=3, MIN=8, MAX=12, KEY="training-v1", STALE=6*3600e3;
