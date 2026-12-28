@@ -106,7 +106,7 @@ summary b{display:block;color:var(--dayink)}
 /* ───────── TRAININGSPLAN ─────────
    id nie ändern (daran hängen die gespeicherten Werte).
    tip = Bild im Kopf fürs Muskelgefühl, cues = Technik
-   step = Gewichtssprung der +/- Tasten, bw = Körpergewichtsübung */
+   step = Gewichtssprung der +/- Tasten, bw = Körpergewichtsübung, sets = Satzzahl, wenn nicht 3 */
 const PLAN = [
  {id:"t1", name:"Brust, Trizeps, Bauch", blocks:[
   [{id:"schraegbank", name:"Schrägbankdrücken Kurzhantel", m:"Obere Brust", step:2, tip:"Denk nicht ans Hochdrücken der Hanteln, sondern daran, deine Oberarme über der Brust zueinander zu schieben.", cues:[
@@ -185,7 +185,7 @@ const PLAN = [
      "Über den großen Zehenballen hochdrücken",
      "Oben 1 Sekunde halten, unten voll dehnen",
      "Knie fast gestreckt, nicht federn"]}],
-  [{id:"beinbeuger", name:"Beinbeuger", m:"Oberschenkel hinten", step:2.5, tip:"Zieh die Fersen zum Po und drück dabei die Hüfte bewusst ins Polster.", cues:[
+  [{id:"beinbeuger", name:"Beinbeuger", m:"Oberschenkel hinten", step:2.5, sets:4, tip:"Zieh die Fersen zum Po und drück dabei die Hüfte bewusst ins Polster.", cues:[
      "Knie auf Höhe der Drehachse der Maschine",
      "Hüfte bleibt fest am Polster",
      "Zügig beugen, 2 bis 3 Sekunden zurücklassen"]},
@@ -204,6 +204,8 @@ const PLAN = [
  ]}
 ];
 const SETS=3, MIN=8, MAX=12, KEY="training-v1", STALE=6*3600e3;
+
+const goal=e=>e.sets||SETS;
 
 /* ───────── Speicher ───────── */
 // Frühere Übungen: nur noch für die Namen im Verlauf
@@ -240,9 +242,9 @@ function lastOf(id){ for(let i=db.log.length-1;i>=0;i--){const a=db.log[i].sets[
 let view="home", day=null, sel=null, ed=null;   // sel={b,e,i}
 const cur=id=>(db.draft&&db.draft.day===day.id&&db.draft.sets[id])||[];
 const selEx=()=>day.blocks[sel.b][sel.e];
-const nSets=(e,isSel)=>Math.max(SETS,cur(e.id).length,isSel?sel.i+1:0);
+const nSets=(e,isSel)=>Math.max(goal(e),cur(e.id).length,isSel?sel.i+1:0);
 function nextIn(b){ // Supersatz: Satz 1 von A, Satz 1 von B, Satz 2 von A ...
-  for(let i=0;i<SETS;i++) for(let e=0;e<day.blocks[b].length;e++) if(!cur(day.blocks[b][e].id)[i]) return {b,e,i};
+  for(let i=0;i<Math.max(...day.blocks[b].map(goal));i++) for(let e=0;e<day.blocks[b].length;e++) if(i<goal(day.blocks[b][e])&&!cur(day.blocks[b][e].id)[i]) return {b,e,i};
   return null }
 function nextAll(from){ for(let k=0;k<day.blocks.length;k++){const n=nextIn((from+k)%day.blocks.length); if(n) return n} return null }
 function choose(s){
@@ -277,17 +279,17 @@ function workout(keep){
     const on=sel&&sel.e===ei, c=cur(e.id), l=lastOf(e.id); let chips="";
     for(let i=0;i<nSets(e,on);i++){const s=c[i];
       chips+=`<button class="set${s?" done":""}${on&&sel.i===i?" sel":""}" data-a="set" data-e="${ei}" data-i="${i}">${s?`<b>${kg(e,s.w)}</b>${s.r} Wdh.`:"Satz "+(i+1)}</button>`}
-    if(c.filter(Boolean).length>=SETS) chips+=`<button class="set add" data-a="set" data-e="${ei}" data-i="${c.length}" aria-label="Weiterer Satz ${esc(e.name)}">+</button>`;
+    if(c.filter(Boolean).length>=goal(e)) chips+=`<button class="set add" data-a="set" data-e="${ei}" data-i="${c.length}" aria-label="Weiterer Satz ${esc(e.name)}">+</button>`;
     return `<section class="ex${on?" on":""}"><h2>${esc(e.name)}</h2><p class="sub">${esc(e.m)}</p>
       <p class="tip"><b>So spürst du es</b>${esc(e.tip)}</p>
       <ul>${e.cues.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
       ${l?`<p class="last">Letztes Mal: ${l.a.map(s=>kg(e,s.w).replace(" kg","")+" × "+s.r).join(" · ")}</p>`:""}
       ${l&&l.a.length>=SETS&&l.a.every(s=>s.r>=MAX)?`<p class="up">Überall ${MAX} geschafft: heute mehr Gewicht</p>`:""}
       <div class="sets">${chips}</div></section>`}).join("");
-  const tabs=day.blocks.map((x,i)=>{const t=x.length*SETS,d=x.reduce((a,e)=>a+Math.min(SETS,cur(e.id).filter(Boolean).length),0);
+  const tabs=day.blocks.map((x,i)=>{const t=x.reduce((a,e)=>a+goal(e),0),d=x.reduce((a,e)=>a+Math.min(goal(e),cur(e.id).filter(Boolean).length),0);
     return `<button data-a="block" data-v="${i}" aria-pressed="${i===b}" aria-label="Block ${"ABCDEF"[i]}, ${d} von ${t} Sätzen">${"ABCDEF"[i]}<small>${d}/${t}</small></button>`}).join("");
   app.innerHTML=`<div class="c${n}" style="display:contents"><header><button class="back" data-a="home" aria-label="Zurück">‹</button><h1>${esc(day.name)}</h1></header>
-    <nav>${tabs}</nav><main><p class="how">${bl.length>1?"Supersatz: nach jedem Satz wechseln":"Einzelübung"}, je ${SETS} Sätze mit ${MIN} bis ${MAX} Wdh.</p>${cards}
+    <nav>${tabs}</nav><main><p class="how">${bl.length>1?"Supersatz: nach jedem Satz wechseln":"Einzelübung"}, ${bl.every(e=>goal(e)===goal(bl[0]))?`je ${goal(bl[0])} Sätze`:bl.map(e=>goal(e)+" Sätze "+esc(e.name)).join(" und ")} mit ${MIN} bis ${MAX} Wdh.</p>${cards}
     ${db.draft?`<button class="plain" data-a="finish">Training beenden</button><button class="quiet" data-a="discard">Training verwerfen</button>`:""}</main>${dock()}</div>`;
   $("main").scrollTop=top;
   const a=$(".ex.on"); if(a&&keep) a.scrollIntoView({block:"nearest"});
@@ -338,7 +340,7 @@ const A={
     const b=sel.b, n=nextAll(b); choose(n); workout(!n||n.b===b);
   },
   unset(){const a=cur(selEx().id); a[sel.i]=null; while(a.length&&!a[a.length-1]) a.pop();
-    if(!count(db.draft)) db.draft=null; save(); if(sel.i>=SETS) sel=nextIn(sel.b)||{...sel,i:0}; choose(sel); workout(true)},
+    if(!count(db.draft)) db.draft=null; save(); if(sel.i>=goal(selEx())) sel=nextIn(sel.b)||{...sel,i:0}; choose(sel); workout(true)},
   finish(){const s=finish(); home(); if(s) toast(`Gespeichert: ${saetze(s)} in ${Math.max(1,Math.round((s.end-s.start)/6e4))} Min.`)},
   discard(){if(confirm("Alle Sätze von heute verwerfen?")){db.draft=null;save();home()}},
   rm(t){if(confirm("Dieses Training endgültig löschen?")){db.log=db.log.filter(s=>s.id!==t.dataset.v);save();history()}},
