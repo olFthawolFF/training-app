@@ -59,6 +59,8 @@ nav [aria-pressed=true] small{color:#fff}
 .ex{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px;border:2px solid transparent}
 .ex.on{border-color:var(--dayink)}
 .ex h2{font-size:19px;font-weight:700;line-height:1.25}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.swap{flex:none;min-height:44px;margin:-6px -4px -10px 0;padding:0 14px;border-radius:12px;background:var(--well);color:var(--dayink);font-size:15px;font-weight:650}
 .ex .sub{font-size:15px;color:var(--mute)}
 .ex ul{padding:0;margin:10px 0;list-style:none}
 .ex li{padding-left:16px;position:relative;margin-bottom:5px;line-height:1.35}
@@ -106,7 +108,8 @@ summary b{display:block;color:var(--dayink)}
 /* ───────── TRAININGSPLAN ─────────
    id nie ändern (daran hängen die gespeicherten Werte).
    tip = Bild im Kopf fürs Muskelgefühl, cues = Technik
-   step = Gewichtssprung der +/- Tasten, bw = Körpergewichtsübung, sets = Satzzahl, wenn nicht 3 */
+   step = Gewichtssprung der +/- Tasten, bw = Körpergewichtsübung, sets = Satzzahl, wenn nicht 3,
+   alt = zweite Übung, die sich von Training zu Training abwechselt */
 const PLAN = [
  {id:"t1", name:"Brust, Trizeps, Bauch", blocks:[
   [{id:"schraegbank", name:"Schrägbankdrücken Kurzhantel", m:"Obere Brust", step:2, tip:"Denk nicht ans Hochdrücken der Hanteln, sondern daran, deine Oberarme über der Brust zueinander zu schieben.", cues:[
@@ -151,10 +154,14 @@ const PLAN = [
      "Oberkörper aufrecht und ruhig, nicht mitschwingen",
      "Ellbogen eng am Körper, Griff zum Bauchnabel ziehen",
      "Hinten die Schulterblätter zusammendrücken, vorn bewusst dehnen"]},
-   {id:"bizeps", name:"Bizepsmaschine", m:"Bizeps", step:2.5, tip:"Drück den kleinen Finger fest in den Griff und zieh ihn in Gedanken zur Schulter.", cues:[
+   {id:"bizeps", name:"Bizepsmaschine", m:"Bizeps", step:2.5, sets:4, tip:"Drück den kleinen Finger fest in den Griff und zieh ihn in Gedanken zur Schulter.", cues:[
      "Oberarme liegen die ganze Zeit fest auf dem Polster",
      "Handgelenke gerade, nicht einrollen",
-     "Oben kurz anspannen, 2 bis 3 Sekunden ablassen"]}],
+     "Oben kurz anspannen, 2 bis 3 Sekunden ablassen"],
+     alt:{id:"hammercurls", name:"Hammercurls Kurzhantel", m:"Bizeps, Brachialis, Unterarm", step:1, sets:4, tip:"Press den Griff fest zusammen und zieh in Gedanken den Daumen zur Schulter.", cues:[
+     "Daumen zeigt die ganze Zeit nach oben, Handgelenke gerade",
+     "Ellbogen am Körper, die Oberarme bleiben still",
+     "Kein Schwung aus dem Rücken, 2 bis 3 Sekunden ablassen"]}}],
   [{id:"ruecken_egym", name:"Unterer Rücken eGym", m:"Unterer Rücken", step:1, tip:"Mach dich beim Aufrichten lang, als würde dich jemand am Scheitel nach oben ziehen.", cues:[
      "Becken fest im Sitz, Bauch leicht anspannen",
      "Wirbel für Wirbel aufrichten, nicht reißen",
@@ -209,7 +216,7 @@ const goal=e=>e.sets||SETS;
 
 /* ───────── Speicher ───────── */
 // Frühere Übungen: nur noch für die Namen im Verlauf
-const EX={}; EX.trizeps={name:"Trizepsdrücken über Kopf am Kabel"}; EX.seitbauch={name:"Seitliche Bauchmaschine"}; PLAN.forEach(d=>d.blocks.flat().forEach(e=>EX[e.id]=e));
+const EX={}; EX.trizeps={name:"Trizepsdrücken über Kopf am Kabel"}; EX.seitbauch={name:"Seitliche Bauchmaschine"}; PLAN.forEach(d=>d.blocks.flat().forEach(e=>{EX[e.id]=e; if(e.alt){EX[e.alt.id]=e.alt; e.alt.alt=e}}));
 let db={log:[],draft:null};
 try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s&&Array.isArray(s.log)) db=s; }catch(e){}
 function save(){ try{localStorage.setItem(KEY,JSON.stringify(db));return true}
@@ -237,6 +244,15 @@ function finish(){
 }
 const closeStale=()=>{ if(db.draft&&Date.now()-db.draft.last>STALE){finish();return true} return false };
 function lastOf(id){ for(let i=db.log.length-1;i>=0;i--){const a=db.log[i].sets[id]; if(a&&a.length) return {t:db.log[i].start,a}} return null }
+
+// Wechselübung: laufende Auswahl, sonst die, die beim letzten Mal nicht dran war
+function pick(e){
+  if(!e.alt) return e;
+  const p=db.draft?db.draft.pick||Object.keys(db.draft.sets):[]; if(p.includes(e.id)) return e; if(p.includes(e.alt.id)) return e.alt;
+  for(let i=db.log.length-1;i>=0;i--){const s=db.log[i].sets; if(s[e.id]) return e.alt; if(s[e.alt.id]) return e}
+  return e;
+}
+const picks=()=>day.blocks.flat().filter(e=>e.alt).map(e=>e.id);
 
 /* ───────── Zustand ───────── */
 let view="home", day=null, sel=null, ed=null;   // sel={b,e,i}
@@ -280,7 +296,7 @@ function workout(keep){
     for(let i=0;i<nSets(e,on);i++){const s=c[i];
       chips+=`<button class="set${s?" done":""}${on&&sel.i===i?" sel":""}" data-a="set" data-e="${ei}" data-i="${i}">${s?`<b>${kg(e,s.w)}</b>${s.r} Wdh.`:"Satz "+(i+1)}</button>`}
     if(c.filter(Boolean).length>=goal(e)) chips+=`<button class="set add" data-a="set" data-e="${ei}" data-i="${c.length}" aria-label="Weiterer Satz ${esc(e.name)}">+</button>`;
-    return `<section class="ex${on?" on":""}"><h2>${esc(e.name)}</h2><p class="sub">${esc(e.m)}</p>
+    return `<section class="ex${on?" on":""}"><div class="top"><h2>${esc(e.name)}</h2>${e.alt&&!c.some(Boolean)?`<button class="swap" data-a="swap" data-e="${ei}" aria-label="Tauschen gegen ${esc(e.alt.name)}">Tauschen</button>`:""}</div><p class="sub">${esc(e.m)}</p>
       <p class="tip"><b>So spürst du es</b>${esc(e.tip)}</p>
       <ul>${e.cues.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
       ${l?`<p class="last">Letztes Mal: ${l.a.map(s=>kg(e,s.w).replace(" kg","")+" × "+s.r).join(" · ")}</p>`:""}
@@ -320,12 +336,18 @@ function openDay(i){
     if(!confirm(`„${PLAN[dayNo(db.draft.day)].name}“ läuft noch. Speichern und zu „${d.name}“ wechseln?`)) return;
     finish();
   }
-  day=d; workout.b=0; choose(nextAll(0)); workout();
+  day={...d,blocks:d.blocks.map(b=>b.map(pick))}; workout.b=0; choose(nextAll(0)); workout();
 }
 const A={
   open:t=>openDay(+t.dataset.v), home, hist:history,
   block(t){const b=+t.dataset.v; choose(nextIn(b)||{b,e:0,i:0}); workout()},
   set(t){choose({b:workout.b,e:+t.dataset.e,i:+t.dataset.i}); workout(true)},
+  swap(t){
+    const b=workout.b, e=+t.dataset.e; day.blocks[b][e]=day.blocks[b][e].alt;
+    if(db.draft&&db.draft.day===day.id){db.draft.pick=picks();save()}
+    if(sel&&sel.b===b&&sel.e===e) choose({b,e,i:0});
+    const y=$("main").scrollTop; workout(true); $("main").scrollTop=y;
+  },
   "w-":()=>bump("w",-selEx().step), "w+":()=>bump("w",selEx().step), "r-":()=>bump("r",-1), "r+":()=>bump("r",1),
   done(){
     const e=selEx();
@@ -333,7 +355,7 @@ const A={
     if(!Number.isInteger(ed.r)||ed.r<1){toast("Trag deine Wiederholungen ein");$("#r").focus();return}
     if(closeStale()) toast("Das alte Training wurde gespeichert, ein neues läuft");
     const now=Date.now();
-    if(!db.draft) db.draft={id:String(now),day:day.id,start:now,last:now,sets:{}};
+    if(!db.draft) db.draft={id:String(now),day:day.id,start:now,last:now,sets:{},pick:picks()};
     const a=db.draft.sets[e.id]||(db.draft.sets[e.id]=[]);
     a[sel.i]={w:ed.w,r:ed.r}; for(let i=0;i<a.length;i++) a[i]=a[i]||null;
     db.draft.last=now; save();
